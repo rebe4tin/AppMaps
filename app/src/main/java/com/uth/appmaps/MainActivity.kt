@@ -4,11 +4,8 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Bundle
-import android.view.View
-import android.widget.AdapterView
 import android.widget.ArrayAdapter
-import android.widget.Button
-import android.widget.Spinner
+import android.widget.AutoCompleteTextView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -25,6 +22,7 @@ import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class MainActivity : AppCompatActivity(), OnMapReadyCallback {
 
@@ -32,8 +30,8 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var tvLatitude: TextView
     private lateinit var tvLongitude: TextView
-    private lateinit var btnGetLocation: Button
-    private lateinit var spinnerMapType: Spinner
+    private lateinit var btnGetLocation: FloatingActionButton
+    private lateinit var spinnerMapType: AutoCompleteTextView
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -78,25 +76,23 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
 
     private fun setupMapTypeSpinner() {
         val mapTypes = arrayOf("Normal", "Satélite", "Terreno", "Híbrido")
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, mapTypes)
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerMapType.adapter = adapter
+        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, mapTypes)
+        spinnerMapType.setAdapter(adapter)
 
-        spinnerMapType.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (::mMap.isInitialized) {
-                    mMap.mapType = when (position) {
-                        0 -> GoogleMap.MAP_TYPE_NORMAL
-                        1 -> GoogleMap.MAP_TYPE_SATELLITE
-                        2 -> GoogleMap.MAP_TYPE_TERRAIN
-                        3 -> GoogleMap.MAP_TYPE_HYBRID
-                        else -> GoogleMap.MAP_TYPE_NORMAL
-                    }
+        spinnerMapType.setOnItemClickListener { _, _, position, _ ->
+            if (::mMap.isInitialized) {
+                mMap.mapType = when (position) {
+                    0 -> GoogleMap.MAP_TYPE_NORMAL
+                    1 -> GoogleMap.MAP_TYPE_SATELLITE
+                    2 -> GoogleMap.MAP_TYPE_TERRAIN
+                    3 -> GoogleMap.MAP_TYPE_HYBRID
+                    else -> GoogleMap.MAP_TYPE_NORMAL
                 }
             }
-
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
+
+        // Valor inicial
+        spinnerMapType.setText(mapTypes[0], false)
     }
 
     override fun onMapReady(googleMap: GoogleMap) {
@@ -143,8 +139,13 @@ class MainActivity : AppCompatActivity(), OnMapReadyCallback {
             if (::mMap.isInitialized) {
                 mMap.isMyLocationEnabled = true
                 mMap.uiSettings.isZoomControlsEnabled = true
-                mMap.uiSettings.isMyLocationButtonEnabled = true
+                mMap.uiSettings.isMyLocationButtonEnabled = false // Usamos nuestro propio FAB
                 
+                // Ajustar el padding del mapa para que los controles de Google no queden ocultos
+                // tras nuestra tarjeta de coordenadas (aprox 100dp en el fondo)
+                val paddingBottom = (116 * resources.displayMetrics.density).toInt()
+                mMap.setPadding(0, 0, 0, paddingBottom)
+
                 // Centrar inicialmente si ya tenemos permiso
                 getCurrentLocation(false)
             }

@@ -3,10 +3,11 @@
     <string name="welcome_title">Bienvenido</string>
     <string name="map_type_label">Tipo de Mapa: </string>
     <string name="btn_get_location">Obtener la ubicación actual del usuario</string>
-    <string name="latitude_label">Latitud: --</string>
-    <string name="longitude_label">Longitud: --</string>
-    <string name="latitude_value">Latitud: %1$s</string>
-    <string name="longitude_value">Longitud: %1$s</string>
+    <string name="latitude_label">Latitud</string>
+    <string name="longitude_label">Longitud</string>
+    <string name="placeholder_coord">--</string>
+    <string name="latitude_value">%1$s</string>
+    <string name="longitude_value">%1$s</string>
     <string name="permission_denied">Permiso de ubicación denegado</string>
     <string name="marker_title">Mi ubicación actual</string>
     <string name="marker_added">Marcador agregado</string>
